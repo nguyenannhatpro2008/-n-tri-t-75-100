@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjE0MjgyNTUwNTI5NTk4NDIwMSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzM5MDdlNWM4ODZkMWMzODZfcGhhbjJfY2F1NzZfMTAwLmh0bWwtNDU0In0sImV4cCI6MTc5Njc4NzcwNCwiaWF0IjoxNzk2Nzg0MTA0LCJhbGciOiJSUzI1NiJ9.T7L2XExFwkVN6IO0eyJjaDpZy0kKLQ4XCJOTM4DAmisW62cGzk-Tu6CpH4ydcNFecZGTzYVfzFxvUzmv4mZuxTh2fzGhCc360ee4LBIXWPYTW-f_Oln9qFG5bgSfZ96beMqldLtaGW7DYjsTKiCTbo4bBgBGHKF9ZxSJlMGZaUTeDK2mqClRwLs2KBfUjVU6gQ52xg4_0uXbDYiLzdhkTTBwAG45xVH_CHvfYfAaaq4_qju58ceSUfEPRsW3RipCH-VqMpaDJDoPLofu2qDv9Vi5jSgj5j7ZwYfb0ziBbkPTprGrrWDF_VmJ1Nsa_zfdnqCEn3lfgejnv4OxgOrsdA","c_3907e5c886d1c386_phan2_cau76_100.html-454")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Triết Học Mác - Lênin | Phần 2 (Câu 76 - 100)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter từ Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <!-- Tải thư viện Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b;
+            color: #f8fafc;
+        }
+        /* Thanh cuộn tối màu sang trọng */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:0.125rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-16{height:4rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-full{width:100%}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-3\.5{gap:0.875rem}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.bg-\[\#09090b\]{--tw-bg-opacity:1;background-color:rgb(9 9 11 / var(--tw-bg-opacity, 1))}.bg-\[\#09090b\]\/90{background-color:rgb(9 9 11 / 0.9)}.bg-\[\#121318\]{--tw-bg-opacity:1;background-color:rgb(18 19 24 / var(--tw-bg-opacity, 1))}.bg-\[\#14161d\]{--tw-bg-opacity:1;background-color:rgb(20 22 29 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-950\/60{background-color:rgb(2 44 34 / 0.6)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-rose-950\/40{background-color:rgb(76 5 25 / 0.4)}.bg-rose-950\/60{background-color:rgb(76 5 25 / 0.6)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/70{background-color:rgb(15 23 42 / 0.7)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-900\/75{background-color:rgb(15 23 42 / 0.75)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-teal-400{--tw-gradient-to:rgb(45 212 191 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #2dd4bf var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.pt-1{padding-top:0.25rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-50{--tw-text-opacity:1;color:rgb(248 250 252 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-black\/30{--tw-shadow-color:rgb(0 0 0 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-black\/40{--tw-shadow-color:rgb(0 0 0 / 0.4);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/20{--tw-shadow-color:rgb(16 185 129 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-600\/25{--tw-shadow-color:rgb(5 150 105 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-emerald-400{--tw-ring-opacity:1;--tw-ring-color:rgb(52 211 153 / var(--tw-ring-opacity, 1))}.ring-offset-2{--tw-ring-offset-width:2px}.ring-offset-\[\#121318\]{--tw-ring-offset-color:#121318}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-emerald-500\/30 *::selection{background-color:rgb(16 185 129 / 0.3)}.selection\:text-emerald-200 *::selection{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.selection\:bg-emerald-500\/30::selection{background-color:rgb(16 185 129 / 0.3)}.selection\:text-emerald-200::selection{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.hover\:border-emerald-500:hover{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.hover\:border-emerald-500\/70:hover{border-color:rgb(16 185 129 / 0.7)}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500\/30:hover{background-color:rgb(16 185 129 / 0.3)}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-900\/50:hover{background-color:rgb(136 19 55 / 0.5)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-950\/30:hover{background-color:rgb(2 44 34 / 0.3)}.hover\:bg-emerald-950\/40:hover{background-color:rgb(2 44 34 / 0.4)}.hover\:text-indigo-300:hover{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:opacity-35:disabled{opacity:0.35}.group:hover .group-hover\:border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.group:hover .group-hover\:bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:flex{display:flex}.sm\:inline-flex{display:inline-flex}.sm\:flex-row{flex-direction:row}.sm\:gap-2\.5{gap:0.625rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-8{padding:2rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-\[15px\]{font-size:15px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}}@media (min-width: 1024px){.lg\:sticky{position:sticky}.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="min-h-screen flex flex-col bg-[#09090b] text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Header cố định phía trên -->
+    <header class="sticky top-0 z-30 bg-[#09090b]/90 backdrop-blur-md border-b border-slate-800/90 shadow-lg shadow-black/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="moon-star" aria-hidden="true" class="lucide lucide-moon-star w-5 h-5"><path d="M18 5h4"></path><path d="M20 3v4"></path><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-lg font-bold text-white leading-tight">Triết Học Mác - Lênin</h1>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">PHẦN 2</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">25 câu hỏi trọng tâm (Câu 76 – Câu 100) • Chấm &amp; giải thích tức thì</p>
+                </div>
+            </div>
+
+            <!-- Bộ đếm thống kê & nút tải mở Chrome -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <div class="flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-emerald-400"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                    <span>Đúng: <strong id="stat-correct" class="text-emerald-300">0</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-rose-950/60 border border-rose-500/30 text-rose-400 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x-circle" aria-hidden="true" class="lucide lucide-x-circle w-4 h-4 text-rose-400"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>
+                    <span>Sai: <strong id="stat-wrong" class="text-rose-300">0</strong></span>
+                </div>
+                <button onclick="downloadStandaloneHTML()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition" title="Tải file HTML về máy để mở trực tiếp trên Chrome">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4 text-emerald-400"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                    <span class="hidden md:inline">Tải mở Chrome</span>
+                </button>
+            </div>
+        </div>
+        <!-- Thanh tiến độ -->
+        <div class="w-full h-1.5 bg-slate-900">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Cột trái: Thẻ câu hỏi (8 cột) -->
+        <section class="lg:col-span-8 flex flex-col gap-5">
+            
+            <!-- Thanh công cụ tùy chọn -->
+            <div class="bg-[#121318] rounded-2xl border border-slate-800 p-3.5 sm:p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-sm font-medium text-slate-400">
+                    <span id="mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold text-xs"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layers" aria-hidden="true" class="lucide lucide-layers w-3.5 h-3.5"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg> Phần 2: Câu 76 – 100</span>
+                    <span class="text-slate-600">•</span>
+                    <span>Tiến độ: <strong id="progress-text" class="text-slate-200">0/25</strong></span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-shuffle-q" onclick="toggleShuffleQuestions()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-300 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shuffle" aria-hidden="true" class="lucide lucide-shuffle w-3.5 h-3.5"><path d="m18 14 4 4-4 4"></path><path d="m18 2 4 4-4 4"></path><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"></path><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"></path><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"></path></svg>
+                        <span>Trộn câu</span>
+                    </button>
+                    <button id="btn-shuffle-opt" onclick="toggleShuffleOptions()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-300 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="git-compare" aria-hidden="true" class="lucide lucide-git-compare w-3.5 h-3.5"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><path d="M11 18H8a2 2 0 0 1-2-2V9"></path></svg>
+                        <span>Trộn đáp án</span>
+                    </button>
+                    <button onclick="confirmResetAll()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-rose-500/30 bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" aria-hidden="true" class="lucide lucide-rotate-ccw w-3.5 h-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                        <span>Làm lại</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thẻ câu hỏi chính -->
+            <div id="question-card" class="bg-[#121318] rounded-3xl border border-slate-800 p-5 sm:p-8 shadow-xl shadow-black/30 transition-all">
+                <!-- Nhãn số câu & chủ đề -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="q-number-badge" class="px-3 py-1 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs sm:text-sm font-bold tracking-wide shadow-sm">Câu 76</span>
+                        <span id="q-topic-tag" class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700/80 text-slate-300 text-xs font-medium">Mối quan hệ Vật chất - Ý thức</span>
+                    </div>
+                    <span id="q-status-pill" class="hidden px-3 py-1 rounded-full text-xs font-semibold"></span>
+                </div>
+
+                <!-- Nội dung câu hỏi -->
+                <h2 id="q-text" class="text-lg sm:text-xl font-bold text-slate-50 leading-relaxed mb-6">Phán đoán nào là của chủ nghĩa duy vật biện chứng? Chọn câu trả lời đúng.</h2>
+
+                <!-- Danh sách 4 phương án trả lời -->
+                <div id="options-container" class="flex flex-col gap-3"><button type="button" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start gap-3.5 group border-slate-800 bg-slate-900/75 hover:border-emerald-500/70 hover:bg-emerald-950/30 text-slate-200 cursor-pointer active:scale-[0.99]">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors bg-slate-800 text-slate-300 border border-slate-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-500">A</span>
+                    <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed pt-1">Vật chất và ý thức là hai lĩnh vực riêng biệt không cái nào liên quan đến cái nào.</span>
+                    
+                </button><button type="button" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start gap-3.5 group border-slate-800 bg-slate-900/75 hover:border-emerald-500/70 hover:bg-emerald-950/30 text-slate-200 cursor-pointer active:scale-[0.99]">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors bg-slate-800 text-slate-300 border border-slate-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-500">B</span>
+                    <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed pt-1">Ý thức có trước vật chất và quyết định vật chất.</span>
+                    
+                </button><button type="button" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start gap-3.5 group border-slate-800 bg-slate-900/75 hover:border-emerald-500/70 hover:bg-emerald-950/30 text-slate-200 cursor-pointer active:scale-[0.99]">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors bg-slate-800 text-slate-300 border border-slate-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-500">C</span>
+                    <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed pt-1">Vật chất có trước ý thức và quyết định ý thức.</span>
+                    
+                </button><button type="button" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start gap-3.5 group border-slate-800 bg-slate-900/75 hover:border-emerald-500/70 hover:bg-emerald-950/30 text-slate-200 cursor-pointer active:scale-[0.99]">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors bg-slate-800 text-slate-300 border border-slate-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-500">D</span>
+                    <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed pt-1">Vật chất và ý thức không cái nào quyết định cái nào.</span>
+                    
+                </button></div>
+
+                <!-- Khung giải thích chi tiết -->
+                <div id="explanation-box" class="hidden mt-6 rounded-2xl border p-4 sm:p-5 animate-fade-in">
+                    <div class="flex items-start gap-3">
+                        <div id="explanation-icon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5"></div>
+                        <div class="flex-1">
+                            <h3 id="explanation-title" class="text-sm sm:text-base font-bold mb-1.5">Kết quả</h3>
+                            <p id="explanation-text" class="text-sm sm:text-[15px] leading-relaxed text-slate-300"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Điều hướng Câu trước / Câu tiếp theo -->
+                <div class="mt-8 pt-5 border-t border-slate-800/80 flex items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none text-slate-200 font-semibold text-sm transition" disabled="">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-left" aria-hidden="true" class="lucide lucide-arrow-left w-4 h-4"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+                        <span>Câu trước</span>
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <button id="btn-retry-wrong" onclick="startRetryWrongMode()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold text-xs sm:text-sm transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" aria-hidden="true" class="lucide lucide-refresh-cw w-4 h-4"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+                            <span>Ôn lại câu sai (<span id="wrong-count-inline">0</span>)</span>
+                        </button>
+                        <button id="btn-next" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition">
+                            <span id="btn-next-label">Câu tiếp theo</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gợi ý phím tắt & Quay về Phần 1 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-500">
+                <a href="phan1_cau51_75.html" class="inline-flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300 font-semibold transition" target="_blank" rel="noopener noreferrer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-left-circle" aria-hidden="true" class="lucide lucide-arrow-left-circle w-3.5 h-3.5"><circle cx="12" cy="12" r="10"></circle><path d="m12 8-4 4 4 4"></path><path d="M16 12H8"></path></svg>
+                    <span>Quay lại Phần 1 (Câu 51 – 75)</span>
+                </a>
+                <div class="hidden sm:flex items-center gap-3">
+                    <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300 font-mono">A/B/C/D</kbd> hoặc <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300 font-mono">1-4</kbd> chọn đáp án</span>
+                    <span>•</span>
+                    <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300 font-mono">→</kbd> chuyển câu</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cột phải: Bảng điều hướng 25 câu hỏi (4 cột) -->
+        <aside class="lg:col-span-4 bg-[#121318] rounded-3xl border border-slate-800 p-5 shadow-xl shadow-black/30 lg:sticky lg:top-22">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-slate-100 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="grid" aria-hidden="true" class="lucide lucide-grid w-4 h-4 text-emerald-400"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></svg>
+                    <span>Bảng câu hỏi Phần 2</span>
+                </h3>
+                <span id="nav-count-label" class="text-xs font-semibold text-slate-300 bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg">25 câu</span>
+            </div>
+
+            <!-- Chú thích màu sắc -->
+            <div class="grid grid-cols-3 gap-2 mb-4 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-medium text-slate-400">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+                    <span>Đúng</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-rose-500 inline-block shrink-0"></span>
+                    <span>Sai</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-slate-800 border border-slate-600 inline-block shrink-0"></span>
+                    <span>Chưa làm</span>
+                </div>
+            </div>
+
+            <!-- Lưới 25 câu -->
+            <div id="question-grid" class="grid grid-cols-5 gap-2"><button type="button" title="Chuyển tới Câu 76" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ring-2 ring-offset-2 ring-offset-[#121318] ring-emerald-400 scale-105 z-10">76</button><button type="button" title="Chuyển tới Câu 77" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">77</button><button type="button" title="Chuyển tới Câu 78" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">78</button><button type="button" title="Chuyển tới Câu 79" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">79</button><button type="button" title="Chuyển tới Câu 80" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">80</button><button type="button" title="Chuyển tới Câu 81" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">81</button><button type="button" title="Chuyển tới Câu 82" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">82</button><button type="button" title="Chuyển tới Câu 83" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">83</button><button type="button" title="Chuyển tới Câu 84" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">84</button><button type="button" title="Chuyển tới Câu 85" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">85</button><button type="button" title="Chuyển tới Câu 86" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">86</button><button type="button" title="Chuyển tới Câu 87" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">87</button><button type="button" title="Chuyển tới Câu 88" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">88</button><button type="button" title="Chuyển tới Câu 89" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">89</button><button type="button" title="Chuyển tới Câu 90" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">90</button><button type="button" title="Chuyển tới Câu 91" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">91</button><button type="button" title="Chuyển tới Câu 92" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">92</button><button type="button" title="Chuyển tới Câu 93" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">93</button><button type="button" title="Chuyển tới Câu 94" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">94</button><button type="button" title="Chuyển tới Câu 95" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">95</button><button type="button" title="Chuyển tới Câu 96" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">96</button><button type="button" title="Chuyển tới Câu 97" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">97</button><button type="button" title="Chuyển tới Câu 98" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">98</button><button type="button" title="Chuyển tới Câu 99" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">99</button><button type="button" title="Chuyển tới Câu 100" class="h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ">100</button></div>
+
+            <!-- Các nút hành động nhanh -->
+            <div class="mt-5 pt-4 border-t border-slate-800 flex flex-col gap-2.5">
+                <button id="btn-sidebar-retry-wrong" onclick="startRetryWrongMode()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition disabled:opacity-35 disabled:pointer-events-none" disabled="">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-circle" aria-hidden="true" class="lucide lucide-alert-circle w-4 h-4"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+                    <span>Chỉ làm lại các câu sai (<span id="sidebar-wrong-count">0</span>)</span>
+                </button>
+                <button id="btn-sidebar-all-mode" onclick="exitRetryWrongMode()" class="hidden w-full py-2.5 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-semibold text-xs sm:text-sm items-center justify-center gap-2 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="list-checks" aria-hidden="true" class="lucide lucide-list-checks w-4 h-4"><path d="M13 5h8"></path><path d="M13 12h8"></path><path d="M13 19h8"></path><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path></svg>
+                    <span>Quay lại đủ 25 câu Phần 2</span>
+                </button>
+                <button onclick="openSummaryModal()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="award" aria-hidden="true" class="lucide lucide-award w-4 h-4 text-emerald-400"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg>
+                    <span>Xem báo cáo kết quả</span>
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Modal Tổng Kết -->
+    <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-[#14161d] rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-800 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trophy" aria-hidden="true" class="lucide lucide-trophy w-5 h-5"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"></path><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"></path><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"></path><path d="M4 22h16"></path><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"></path><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-white">Kết Quả Phần 2 (76 – 100)</h3>
+                </div>
+                <button onclick="closeSummaryModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="bg-slate-900/90 rounded-2xl p-5 border border-slate-800 mb-5 text-center">
+                <p class="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-1">Điểm số ước tính (Thang 10)</p>
+                <div id="modal-score" class="text-4xl font-black text-emerald-400 mb-2">0.0</div>
+                <p id="modal-feedback" class="text-sm text-slate-300 font-medium">Hoàn thành 25 câu Phần 2 để đánh giá mức độ nắm vững kiến thức nhé!</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mb-6 text-center">
+                <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-500/30">
+                    <div id="modal-correct" class="text-xl font-bold text-emerald-400">0</div>
+                    <div class="text-xs font-medium text-emerald-300">Câu đúng</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-rose-950/60 border border-rose-500/30">
+                    <div id="modal-wrong" class="text-xl font-bold text-rose-400">0</div>
+                    <div class="text-xs font-medium text-rose-300">Câu sai</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div id="modal-unanswered" class="text-xl font-bold text-slate-300">25</div>
+                    <div class="text-xs font-medium text-slate-400">Chưa làm</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="modal-btn-retry-wrong" onclick="closeSummaryModal(); startRetryWrongMode();" class="flex-1 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-35 disabled:pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" aria-hidden="true" class="lucide lucide-refresh-cw w-4 h-4"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+                    <span>Làm lại câu sai</span>
+                </button>
+                <button onclick="closeSummaryModal(); resetQuiz(true);" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" aria-hidden="true" class="lucide lucide-rotate-ccw w-4 h-4"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                    <span>Làm lại từ đầu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xác Nhận Làm Lại -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-[#14161d] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-800 animate-fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-triangle" aria-hidden="true" class="lucide lucide-alert-triangle w-5 h-5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-white">Làm lại toàn bộ Phần 2?</h3>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed mb-6">
+                Lịch sử chọn đáp án và điểm số của 25 câu Phần 2 sẽ được đặt lại từ đầu. Bạn có chắc chắn muốn tiếp tục?
+            </p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-sm transition">
+                    Hủy bỏ
+                </button>
+                <button onclick="closeConfirmModal(); resetQuiz(true);" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm transition">
+                    Đồng ý làm lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Thông báo -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 border border-slate-700 text-slate-100 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-2xl">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-4 h-4 text-emerald-400"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+        <span id="toast-message">Thông báo</span>
+    </div>
+
+    <script>
+        // ============================================================================
+        // DỮ LIỆU 25 CÂU HỎI PHẦN 2 (CÂU 76 ĐẾN CÂU 100)
+        // ============================================================================
+        const RAW_QUESTIONS = [
+            {
+                id: 76,
+                topic: "Mối quan hệ Vật chất - Ý thức",
+                question: "Phán đoán nào là của chủ nghĩa duy vật biện chứng? Chọn câu trả lời đúng.",
+                options: [
+                    "Vật chất và ý thức là hai lĩnh vực riêng biệt không cái nào liên quan đến cái nào.",
+                    "Ý thức có trước vật chất và quyết định vật chất.",
+                    "Vật chất có trước ý thức và quyết định ý thức.",
+                    "Vật chất và ý thức không cái nào quyết định cái nào."
+                ],
+                correctIndex: 2,
+                explanation: "Đáp án đúng là Vật chất có trước ý thức và quyết định ý thức. Chủ nghĩa duy vật biện chứng khẳng định vật chất là tính thứ nhất, quyết định nguồn gốc, nội dung, bản chất của ý thức; đồng thời ý thức có tính độc lập tương đối và tác động trở lại vật chất thông qua hoạt động thực tiễn."
+            },
+            {
+                id: 77,
+                topic: "Hai nguyên lý của phép biện chứng",
+                question: "Theo quan điểm của chủ nghĩa duy vật biện chứng, mối liên hệ giữa sự vật có tính chất gì?",
+                options: [
+                    "Tính ngẫu nhiên, chủ quan",
+                    "Tính khách quan, tính phổ biến, tính đa dạng",
+                    "Tính khách quan, nhưng có tính phổ biến và đa dạng",
+                    "Tính khách quan, tính phổ biến"
+                ],
+                correctIndex: 1,
+                explanation: "Đáp án đúng là Tính khách quan, tính phổ biến, tính đa dạng (và phong phú). Mối liên hệ là vốn có của bản thân sự vật (khách quan), diễn ra ở mọi lĩnh vực tự nhiên - xã hội - tư duy (phổ biến) và biểu hiện rất khác nhau trong từng điều kiện, hoàn cảnh cụ thể (đa dạng, phong phú)."
+            },
+            {
+                id: 78,
+                topic: "Hai nguyên lý của phép biện chứng",
+                question: "Cơ sở lý luận của quan điểm toàn diện là nguyên lý nào?",
+                options: [
+                    "Nguyên lý về sự phát triển",
+                    "Nguyên lý về mối liên hệ phổ biến",
+                    "Nguyên lý về sự tồn tại khách quan của thế giới vật chất",
+                    "Nguyên lý về tính thống nhất vật chất của thế giới."
+                ],
+                correctIndex: 1,
+                explanation: "Đáp án đúng là Nguyên lý về mối liên hệ phổ biến. Từ nguyên lý về mối liên hệ phổ biến, phép biện chứng duy vật rút ra nguyên tắc phương pháp luận là 'quan điểm toàn diện' (xem xét sự vật trong tất cả các mặt, các mối liên hệ của nó) kết hợp với quan điểm lịch sử - cụ thể."
+            },
+            {
+                id: 79,
+                topic: "Quy luật Lượng - Chất",
+                question: "Điền cụm từ thích hợp vào chỗ trống của câu sau để được định nghĩa khái niệm \"Chất\": \"Chất là phạm trù triết học dùng để chỉ ... (1) ... khách quan ... (2) ... là sự thống nhất hữu cơ những thuộc tính làm cho sự vật là nó chứ không là cái khác\".",
+                options: [
+                    "1- tính quy định; 2- vốn có của sự vật.",
+                    "1- mối liên hệ; 2- của các sự vật.",
+                    "1- các nguyên nhân; 2- của các sự vật.",
+                    "1- mối liên hệ và phụ thuộc; 2- bản chất bên trong."
+                ],
+                correctIndex: 0,
+                explanation: "Đáp án đúng là 1- tính quy định; 2- vốn có của sự vật. Định nghĩa chuẩn: 'Chất là phạm trù triết học dùng để chỉ tính quy định khách quan vốn có của sự vật, hiện tượng; là sự thống nhất hữu cơ của các thuộc tính, yếu tố tạo nên sự vật, hiện tượng làm cho sự vật, hiện tượng là nó mà không phải là sự vật, hiện tượng khác'."
+            },
+            {
+                id: 80,
+                topic: "Quy luật Lượng - Chất",
+                question: "Khi nước chuyển từ trạng thái lỏng sang trạng thái khí tại 100°C được gọi là gì trong quy luật lượng - chất?",
+                options: [
+                    "Độ",
+                    "Chuyển hoá",
+                    "Bước nhảy",
+                    "Tiệm tiến"
+                ],
+                correctIndex: 2,
+                explanation: "Đáp án đúng là Bước nhảy. Trong ví dụ về nước nguyên chất ở áp suất 1 atm: khoảng từ 0°C đến 100°C là 'Độ'; các mốc 0°C và 100°C là 'Điểm nút'; còn quá trình nước chuyển từ trạng thái lỏng sang trạng thái khí (hơi) tại 100°C chính là 'Bước nhảy' (sự thay đổi về chất)."
+            },
+            {
+                id: 81,
+                topic: "Quy luật Lượng - Chất",
+                question: "Điền cụm từ thích hợp vào chỗ trống của câu sau để được định nghĩa khái niệm \"Lượng\": “Lượng là phạm trù triết học dùng để chỉ... (1) ... của sự vật về mặt ...(2) ... của sự vận động và phát triển cũng như các thuộc tính của sự vật”.",
+                options: [
+                    "1- tính quy định vốn có; 2- số lượng, quy mô, trình độ, nhịp điệu.",
+                    "1- mối liên hệ và phụ thuộc; 2- bản chất bên trong.",
+                    "1- mức độ quy mô; 2- của các sự vật.",
+                    "1- mối liên hệ; 2- chất lượng, phẩm chất."
+                ],
+                correctIndex: 0,
+                explanation: "Đáp án đúng là 1- tính quy định vốn có; 2- số lượng, quy mô, trình độ, nhịp điệu. Định nghĩa chuẩn: 'Lượng là phạm trù triết học dùng để chỉ tính quy định vốn có của sự vật, hiện tượng về mặt quy mô, trình độ phát triển, các yếu tố biểu hiện ở số lượng các thuộc tính, ở tổng số các bộ phận, ở đại lượng, ở tốc độ và nhịp điệu vận động và phát triển của sự vật, hiện tượng'."
+            },
+            {
+                id: 82,
+                topic: "Quy luật Lượng - Chất",
+                question: "Hãy chọn phán đoán đúng về khái niệm “Độ”.",
+                options: [
+                    "Độ là phạm trù triết học chỉ khoảng giới hạn trong đó sự thay đổi về lượng có thể làm biến đổi về chất.",
+                    "Độ thể hiện sự thống nhất giữa lượng và chất của sự vật, để chỉ khoảng giới hạn trong đó sự thay đổi về lượng của sự vật chưa làm thay đổi căn bản chất của sự vật ấy.",
+                    "Độ là phạm trù triết học chỉ sự biến đổi về chất và lượng.",
+                    "Độ là giới hạn trong đó sự thay đổi về lượng bất kỳ cũng làm biến đổi về chất."
+                ],
+                correctIndex: 1,
+                explanation: "Đáp án đúng là B. 'Độ' là khái niệm dùng để chỉ mối liên hệ thống nhất và quy định lẫn nhau giữa chất với lượng; là giới hạn tồn tại của sự vật, hiện tượng mà trong đó, sự thay đổi về lượng chưa dẫn đến sự thay đổi về chất; sự vật, hiện tượng vẫn là nó, chưa chuyển hóa thành sự vật, hiện tượng khác."
+            },
+            {
+                id: 83,
+                topic: "Quy luật Mâu thuẫn",
+                question: "Trong lý luận về mâu thuẫn, người ta gọi hai cực dương và âm của thanh nam châm là gì?",
+                options: [
+                    "Hai mặt",
+                    "Hai mặt đối lập",
+                    "Hai thuộc tính",
+                    "Hai yếu tố."
+                ],
+                correctIndex: 1,
+                explanation: "Đáp án đúng là Hai mặt đối lập. Mặt đối lập là những mặt, những thuộc tính, những khuynh hướng vận động trái ngược nhau nhưng đồng thời lại là điều kiện, tiền đề tồn tại của nhau (như cực Bắc - cực Nam của nam châm, đồng hóa - dị hóa trong sinh vật, giai cấp vô sản - tư sản trong CNTB)."
+            },
+            {
+                id: 84,
+                topic: "Quy luật Phủ định của phủ định",
+                question: "Theo quan điểm của chủ nghĩa duy vật biện chứng, phủ định là?",
+                options: [
+                    "Thay thế sự vật này bằng sự vật khác.",
+                    "Thay thế các hình thái của cùng một sự vật.",
+                    "Cả A và B.",
+                    "Không có đáp án nào đúng."
+                ],
+                correctIndex: 2,
+                explanation: "Đáp án đúng là Cả A và B. Trong thế giới vật chất, mọi sự vật đều có quá trình sinh ra, tồn tại, phát triển và mất đi; phủ định nói chung là sự thay thế sự vật này bằng sự vật khác hoặc thay thế các hình thái tồn tại khác nhau của cùng một sự vật trong quá trình vận động, phát triển."
+            },
+            {
+                id: 85,
+                topic: "Lý luận nhận thức",
+                question: "Thêm cụm từ thích hợp vào chỗ trống của câu sau để được định nghĩa phạm trù thực tiễn: \"Thực tiễn là toàn bộ những ............... của con người nhằm cải tạo tự nhiên và xã hội\"",
+                options: [
+                    "hoạt động.",
+                    "hoạt động vật chất.",
+                    "hoạt động có mục đích.",
+                    "hoạt động vật chất có mục đích, mang tính lịch sử - xã hội."
+                ],
+                correctIndex: 3,
+                explanation: "Đáp án đúng là 'hoạt động vật chất có mục đích, mang tính lịch sử - xã hội'. Thực tiễn không phải là hoạt động tinh thần thuần túy mà là hoạt động vật chất cảm tính, có mục đích tự giác và mang tính lịch sử - xã hội của con người nhằm cải biến tự nhiên và xã hội."
+            },
+            {
+                id: 86,
+                topic: "Lý luận nhận thức",
+                question: "Trường phái triết học nào cho rằng nhận thức là sự tự ý thức về mình của ý niệm tuyệt đối?",
+                options: [
+                    "Duy vật biện chứng",
+                    "Duy tâm chủ quan",
+                    "Duy tâm khách quan",
+                    "Duy vật siêu hình"
+                ],
+                correctIndex: 2,
+                explanation: "Đáp án đúng là Duy tâm khách quan. Tiêu biểu là nhà triết học cổ điển Đức Hêghen (G.W.F. Hegel), ông cho rằng thế giới là sự tha hóa của 'ý niệm tuyệt đối' và quá trình nhận thức của con người thực chất là quá trình 'ý niệm tuyệt đối' tự nhận thức lại chính mình."
+            },
+            {
+                id: 87,
+                topic: "Lý luận nhận thức",
+                question: "Trường phái triết học nào cho rằng thực tiễn là cơ sở chủ yếu và trực tiếp nhất của nhận thức?",
+                options: [
+                    "Duy tâm khách quan",
+                    "Duy vật siêu hình",
+                    "Duy vật biện chứng",
+                    "Duy vật cổ đại"
+                ],
+                correctIndex: 2,
+                explanation: "Đáp án đúng là Duy vật biện chứng. Chủ nghĩa duy vật trước Mác chưa thấy được vai trò của thực tiễn đối với nhận thức; chỉ đến chủ nghĩa duy vật biện chứng, thực tiễn mới được xác định là cơ sở, động lực, mục đích của nhận thức và là tiêu chuẩn của chân lý."
+            },
+            {
+                id: 88,
+                topic: "Lý luận nhận thức",
+                question: "Hình thức hoạt động thực tiễn cơ bản nhất quy định các hình thức hoạt động khác là hình thức nào sau đây:",
+                options: [
+                    "Hoạt động sản xuất vật chất",
+                    "Hoạt động chính trị, xã hội",
+                    "Hoạt động quan sát và thực nghiệm khoa học",
+                    "Hoạt động nghiên cứu khoa học"
+                ],
+                correctIndex: 0,
+                explanation: "Đáp án đúng là Hoạt động sản xuất vật chất. Thực tiễn có 3 hình thức cơ bản: sản xuất vật chất, chính trị - xã hội và thực nghiệm khoa học. Trong đó, hoạt động sản xuất vật chất là hình thức cơ bản nhất, có sớm nhất và quyết định sự tồn tại của xã hội cũng như các hình thức thực tiễn khác."
+            },
+            {
+                id: 89,
+                topic: "Lý luận nhận thức",
+                question: "Theo quan điểm của chủ nghĩa duy vật biện chứng, tiêu chuẩn của chân lý là gì?",
+                options: [
+                    "Được nhiều người thừa nhận",
+                    "Thực tiễn",
+                    "Đảm bảo không mâu thuẫn trong suy luận",
+                    "Ý niệm"
+                ],
+                correctIndex: 1,
+                explanation: "Đáp án đúng là Thực tiễn. Thực tiễn là tiêu chuẩn khách quan duy nhất để kiểm tra chân lý (phân biệt nhận thức đúng với sai lầm). Tiêu chuẩn thực tiễn vừa có tính tuyệt đối vừa có tính tương đối."
+            },
+            {
+                id: 90,
+                topic: "Lý luận nhận thức",
+                question: "Con đường biện chứng của sự nhận thức chân lý theo quan niệm của chủ nghĩa duy vật biện chứng diễn ra như thế nào? Chọn câu trả lời đúng.",
+                options: [
+                    "Đi từ trực quan sinh động đến tư duy trừu tượng.",
+                    "Đi từ tư duy trừu tượng đến thực tiễn.",
+                    "Cả A và B.",
+                    "Không có đáp án đúng"
+                ],
+                correctIndex: 2,
+                explanation: "Đáp án đúng là Cả A và B. V.I. Lênin tổng kết quy luật chung của quá trình nhận thức: 'Từ trực quan sinh động đến tư duy trừu tượng, và từ tư duy trừu tượng đến thực tiễn - đó là con đường biện chứng của sự nhận thức chân lý, của sự nhận thức thực tại khách quan'."
+            },
+            {
+                id: 91,
+                topic: "Sản xuất vật chất",
+                question: "Theo quan điểm duy vật lịch sử, để giải thích đúng và triệt để các hiện tượng trong đời sống xã hội, cần phải xuất phát từ yếu tố nào? Chọn câu trả lời đúng",
+                options: [
+                    "Nền sản xuất vật chất của xã hội.",
+                    "Quan điểm chính trị của giai cấp nắm quyền lực nhà nước.",
+                    "Truyền thống văn hóa của xã hội.",
+                    "Ý chí của mọi thành viên trong cộng đồng xã hội."
+                ],
+                correctIndex: 0,
+                explanation: "Đáp án đúng là Nền sản xuất vật chất của xã hội. Sản xuất vật chất là cơ sở của sự tồn tại và phát triển xã hội loài người; do đó muốn giải thích đúng đắn các hiện tượng chính trị, pháp luật, văn hóa, tư tưởng phải xuất phát từ phương thức sản xuất vật chất của xã hội đó."
+            },
+            {
+                id: 92,
+                topic: "Phương thức sản xuất",
+                question: "Trong chủ nghĩa duy vật lịch sử, khái niệm “phương thức sản xuất\" dùng để chỉ? Chọn câu trả lời đúng",
+                options: [
+                    "Cách thức tiến hành quá trình sản xuất ra của cải vật chất trong một giai đoạn lịch sử nhất định.",
+                    "Quá trình sản xuất ra của cải vật chất trong một giai đoạn lịch sử nhất định.",
+                    "Cơ chế vận hành kinh tế trong các điều kiện cụ thể của xã hội.",
+                    "Quá trình sản xuất ra của cải vật chất với một cơ chế kinh tế nhất định."
+                ],
+                correctIndex: 0,
+                explanation: "Đáp án đúng là Cách thức tiến hành quá trình sản xuất ra của cải vật chất trong một giai đoạn lịch sử nhất định. Mỗi phương thức sản xuất là sự thống nhất biện chứng giữa hai mặt: Lực lượng sản xuất và Quan hệ sản xuất."
+            },
+            {
+                id: 93,
+                topic: "Lực lượng sản xuất",
+                question: "Theo quan điểm duy vật lịch sử, yếu tố hàng đầu của lực lượng sản xuất là?",
+                options: [
+                    "Đối tượng lao động.",
+                    "Công cụ lao động.",
+                    "Người lao động.",
+                    "Tư liệu sản xuất."
+                ],
+                correctIndex: 2,
+                explanation: "Đáp án đúng là Người lao động. Trong kết cấu của lực lượng sản xuất (gồm Người lao động và Tư liệu sản xuất), Người lao động với tri thức, kinh nghiệm, kỹ năng là nhân tố hàng đầu giữ vai trò quyết định; còn Công cụ lao động là yếu tố động nhất, cách mạng nhất."
+            },
+            {
+                id: 94,
+                topic: "Lực lượng sản xuất",
+                question: "Theo quan điểm duy vật lịch sử, trình độ của lực lượng sản xuất thể hiện ở yếu tố nào sau đây?",
+                options: [
+                    "Trình độ công cụ lao động và người lao động.",
+                    "Trình độ tổ chức và phân công lao động xã hội.",
+                    "Trình độ ứng dụng khoa học vào sản xuất.",
+                    "Các phán đoán kia đều đúng."
+                ],
+                correctIndex: 3,
+                explanation: "Đáp án đúng là Các phán đoán kia đều đúng. Trình độ phát triển của lực lượng sản xuất được đo lường tổng hợp thông qua trình độ của công cụ lao động, trình độ chuyên môn của người lao động, trình độ tổ chức phân công lao động xã hội và trình độ ứng dụng khoa học công nghệ vào sản xuất."
+            },
+            {
+                id: 95,
+                topic: "Quan hệ sản xuất",
+                question: "Theo quan điểm duy vật lịch sử, trong ba mặt của quan hệ sản xuất thì quan hệ nào là quan trọng nhất và giữ vai trò quyết định các quan hệ còn lại. Chọn đáp án đúng.",
+                options: [
+                    "Quan hệ sở hữu tư liệu sản xuất.",
+                    "Quan hệ tổ chức, quản lý.",
+                    "Tất cả các quan hệ có vị trí ngang nhau.",
+                    "Quan hệ phân phối sản phẩm."
+                ],
+                correctIndex: 0,
+                explanation: "Đáp án đúng là Quan hệ sở hữu tư liệu sản xuất. Quan hệ sản xuất gồm 3 mặt: (1) Quan hệ sở hữu đối với tư liệu sản xuất, (2) Quan hệ trong tổ chức và quản lý sản xuất, (3) Quan hệ trong phân phối sản phẩm lao động. Trong đó, quan hệ sở hữu tư liệu sản xuất giữ vai trò quyết định hai quan hệ còn lại."
+            },
+            {
+                id: 96,
+                topic: "Cơ sở hạ tầng & Kiến trúc thượng tầng",
+                question: "Theo quan điểm duy vật lịch sử, cơ sở hạ tầng của xã hội là?",
+                options: [
+                    "Đường xá, bến cảng, bưu điện...",
+                    "Tổng hợp các quan hệ sản xuất hợp thành cơ cấu kinh tế của xã hội.",
+                    "Toàn bộ cơ sở vật chất – kỹ thuật của xã hội.",
+                    "Đời sống vật chất."
+                ],
+                correctIndex: 1,
+                explanation: "Đáp án đúng là Tổng hợp các quan hệ sản xuất hợp thành cơ cấu kinh tế của xã hội. Cần tránh nhầm lẫn thuật ngữ 'cơ sở hạ tầng' trong triết học (chỉ các quan hệ sản xuất) với 'kết cấu hạ tầng kỹ thuật' (đường xá, cầu cống, điện nước...)."
+            },
+            {
+                id: 97,
+                topic: "Hình thái kinh tế - xã hội",
+                question: "Chọn câu trả lời đúng nhất theo quan điểm duy vật lịch sử: Mỗi hình thái kinh tế-xã hội đều được cấu thành từ các nhân tố?",
+                options: [
+                    "Lực lượng sản xuất, kiến trúc thượng tầng.",
+                    "Quan hệ kinh tế, lực lượng sản xuất và kiến trúc thượng tầng.",
+                    "Quan hệ sản xuất và kiến trúc thượng tầng.",
+                    "Lực lượng sản xuất, quan hệ sản xuất hợp thành cơ cấu kinh tế của xã hội và kiến trúc thượng tầng."
+                ],
+                correctIndex: 3,
+                explanation: "Đáp án đúng là Lực lượng sản xuất, quan hệ sản xuất hợp thành cơ cấu kinh tế của xã hội và kiến trúc thượng tầng. Đây là 3 yếu tố cơ bản tạo thành cấu trúc hoàn chỉnh của một hình thái kinh tế - xã hội."
+            },
+            {
+                id: 98,
+                topic: "Hình thái kinh tế - xã hội",
+                question: "Cấu trúc của một hình thái kinh tế - xã hội gồm các yếu tố nào sau đây hợp thành?",
+                options: [
+                    "Lực lượng sản xuất, quan hệ sản xuất, cơ sở hạ tầng.",
+                    "Lực lượng sản xuất, quan hệ sản xuất, kiến trúc thượng tầng.",
+                    "Lực lượng sản xuất, quan hệ sản xuất, cơ sở hạ tầng, kiến trúc thượng tầng.",
+                    "Cơ sở hạ tầng, kiến trúc thượng tầng, quan hệ sản xuất."
+                ],
+                correctIndex: 1,
+                explanation: "Đáp án đúng là Lực lượng sản xuất, quan hệ sản xuất, kiến trúc thượng tầng. Lưu ý: Bản thân tổng thể các quan hệ sản xuất đã hợp thành cơ sở hạ tầng, nên cấu trúc cơ bản của hình thái kinh tế - xã hội được khái quát gọn gồm 3 mặt trụ cột này."
+            },
+            {
+                id: 99,
+                topic: "Hình thái kinh tế - xã hội",
+                question: "Chủ nghĩa Mác quan niệm như thế nào về sự phát triển của các hình thái kinh tế - xã hội?",
+                options: [
+                    "Sự phát triển của các hình thái kinh tế - xã hội là sự bỏ qua một hoặc một vài hình thái kinh tế - xã hội.",
+                    "Sự phát triển của các hình thái kinh tế - xã hội là một tiến trình lịch sử xã hội.",
+                    "Sự phát triển của các hình thái kinh tế - xã hội là sự phát triển của các phương thức sản xuất.",
+                    "Sự phát triển của các hình thái kinh tế - xã hội là quá trình lịch sử tự nhiên."
+                ],
+                correctIndex: 3,
+                explanation: "Đáp án đúng là Sự phát triển của các hình thái kinh tế - xã hội là quá trình lịch sử tự nhiên. C.Mác khẳng định sự thay thế nhau của các hình thái kinh tế - xã hội từ thấp đến cao diễn ra theo các quy luật khách quan (quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất), không phụ thuộc vào ý muốn chủ quan của con người."
+            },
+            {
+                id: 100,
+                topic: "Cơ sở hạ tầng & Kiến trúc thượng tầng",
+                question: "Theo quan điểm của chủ nghĩa duy vật lịch sử, cơ sở hạ tầng của một hình thái kinh tế - xã hội bao gồm những yếu tố nào?",
+                options: [
+                    "Toàn bộ những quan hệ sản xuất tạo thành cơ cấu kinh tế của một hình thái kinh tế xã hội nhất định.",
+                    "Toàn bộ những điều kiện vật chất, những phương tiện vật chất tạo thành cơ sở vật chất kỹ thuật của xã hội.",
+                    "Toàn bộ những điều kiện vật chất, những phương tiện vật chất và những con người sử dụng nó để tiến hành các hoạt động xã hội.",
+                    "Toàn bộ những vấn đề về cơ cấu kinh tế."
+                ],
+                correctIndex: 0,
+                explanation: "Đáp án đúng là Toàn bộ những quan hệ sản xuất tạo thành cơ cấu kinh tế của một hình thái kinh tế xã hội nhất định. Cấu trúc cơ sở hạ tầng của một xã hội cụ thể thường bao gồm: quan hệ sản xuất thống trị (giữ vai trò chủ đạo), quan hệ sản xuất tàn dư và quan hệ sản xuất mầm mống."
+            }
+        ];
+
+        // ============================================================================
+        // TRẠNG THÁI ỨNG DỤNG (STATE)
+        // ============================================================================
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = {};
+        let optionOrderMap = {};
+        let isShuffleQuestions = false;
+        let isShuffleOptions = false;
+        let isRetryWrongMode = false;
+
+        const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+        function initQuiz() {
+            buildOptionOrderMap();
+            activeQuestions = [...RAW_QUESTIONS];
+            if (isShuffleQuestions) {
+                shuffleArray(activeQuestions);
+            }
+            currentIndex = 0;
+            renderAll();
+        }
+
+        function buildOptionOrderMap() {
+            optionOrderMap = {};
+            RAW_QUESTIONS.forEach(q => {
+                const indices = [0, 1, 2, 3];
+                if (isShuffleOptions) {
+                    shuffleArray(indices);
+                }
+                optionOrderMap[q.id] = indices;
+            });
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function renderAll() {
+            renderStats();
+            renderQuestionCard();
+            renderQuestionGrid();
+            lucide.createIcons();
+        }
+
+        function renderStats() {
+            const totalRaw = RAW_QUESTIONS.length;
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            Object.values(userAnswers).forEach(ans => {
+                if (ans.isCorrect) correctCount++;
+                else wrongCount++;
+            });
+
+            const answeredCount = correctCount + wrongCount;
+            const percent = Math.round((answeredCount / totalRaw) * 100);
+
+            document.getElementById('stat-correct').textContent = correctCount;
+            document.getElementById('stat-wrong').textContent = wrongCount;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').textContent = `${answeredCount}/${totalRaw}`;
+
+            document.getElementById('wrong-count-inline').textContent = wrongCount;
+            document.getElementById('sidebar-wrong-count').textContent = wrongCount;
+
+            const btnRetryInline = document.getElementById('btn-retry-wrong');
+            const btnRetrySidebar = document.getElementById('btn-sidebar-retry-wrong');
+
+            if (wrongCount > 0 && !isRetryWrongMode) {
+                btnRetryInline.classList.remove('hidden');
+                btnRetryInline.classList.add('inline-flex');
+                btnRetrySidebar.disabled = false;
+            } else {
+                btnRetryInline.classList.add('hidden');
+                btnRetryInline.classList.remove('inline-flex');
+                btnRetrySidebar.disabled = true;
+            }
+
+            const modeBadge = document.getElementById('mode-badge');
+            const btnSidebarAll = document.getElementById('btn-sidebar-all-mode');
+            if (isRetryWrongMode) {
+                modeBadge.innerHTML = `<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Ôn lại câu sai (${activeQuestions.length} câu)`;
+                modeBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold text-xs";
+                btnSidebarAll.classList.remove('hidden');
+                btnSidebarAll.classList.add('flex');
+            } else {
+                modeBadge.innerHTML = `<i data-lucide="layers" class="w-3.5 h-3.5"></i> Phần 2: Câu 76 – 100`;
+                modeBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold text-xs";
+                btnSidebarAll.classList.add('hidden');
+                btnSidebarAll.classList.remove('flex');
+            }
+        }
+
+        function renderQuestionCard() {
+            if (activeQuestions.length === 0) return;
+
+            const q = activeQuestions[currentIndex];
+            const savedAnswer = userAnswers[q.id];
+            const optIndices = optionOrderMap[q.id] || [0, 1, 2, 3];
+
+            document.getElementById('q-number-badge').textContent = `Câu ${q.id}`;
+            document.getElementById('q-topic-tag').textContent = q.topic;
+            document.getElementById('q-text').textContent = q.question;
+
+            const statusPill = document.getElementById('q-status-pill');
+            if (savedAnswer) {
+                statusPill.classList.remove('hidden');
+                if (savedAnswer.isCorrect) {
+                    statusPill.textContent = "✓ Chính xác";
+                    statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
+                } else {
+                    statusPill.textContent = "✕ Chưa chính xác";
+                    statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300";
+                }
+            } else {
+                statusPill.classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            optIndices.forEach((origIdx, displayPos) => {
+                const optionText = q.options[origIdx];
+                const label = OPTION_LABELS[displayPos];
+                const isThisCorrect = (origIdx === q.correctIndex);
+                const isThisSelected = savedAnswer && (savedAnswer.selectedOrigIdx === origIdx);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = Boolean(savedAnswer);
+
+                let cardStyle = "w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start gap-3.5 group ";
+                let badgeStyle = "w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors ";
+                let trailingIcon = "";
+
+                if (!savedAnswer) {
+                    cardStyle += "border-slate-800 bg-slate-900/75 hover:border-emerald-500/70 hover:bg-emerald-950/30 text-slate-200 cursor-pointer active:scale-[0.99]";
+                    badgeStyle += "bg-slate-800 text-slate-300 border border-slate-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-500";
+                } else {
+                    if (isThisCorrect) {
+                        cardStyle += "border-emerald-500/80 bg-emerald-950/50 text-emerald-100 shadow-md shadow-emerald-950/40 cursor-default";
+                        badgeStyle += "bg-emerald-500 text-slate-950 font-extrabold";
+                        trailingIcon = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-1"></i>`;
+                    } else if (isThisSelected && !isThisCorrect) {
+                        cardStyle += "border-rose-500/80 bg-rose-950/50 text-rose-100 shadow-md shadow-rose-950/40 cursor-default";
+                        badgeStyle += "bg-rose-500 text-white font-extrabold";
+                        trailingIcon = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-400 shrink-0 mt-1"></i>`;
+                    } else {
+                        cardStyle += "border-slate-800/60 bg-slate-900/35 text-slate-500 opacity-65 cursor-default";
+                        badgeStyle += "bg-slate-800/60 text-slate-500";
+                    }
+                }
+
+                btn.className = cardStyle;
+                btn.innerHTML = `
+                    <span class="${badgeStyle}">${label}</span>
+                    <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed pt-1">${optionText}</span>
+                    ${trailingIcon}
+                `;
+
+                if (!savedAnswer) {
+                    btn.onclick = () => selectAnswer(origIdx, label);
+                }
+
+                optionsContainer.appendChild(btn);
+            });
+
+            const expBox = document.getElementById('explanation-box');
+            const expIcon = document.getElementById('explanation-icon');
+            const expTitle = document.getElementById('explanation-title');
+            const expText = document.getElementById('explanation-text');
+
+            if (savedAnswer) {
+                expBox.classList.remove('hidden');
+                const correctDisplayPos = optIndices.indexOf(q.correctIndex);
+                const correctDisplayLabel = OPTION_LABELS[correctDisplayPos];
+
+                if (savedAnswer.isCorrect) {
+                    expBox.className = "mt-6 rounded-2xl border border-emerald-500/40 bg-emerald-950/35 p-4 sm:p-5 animate-fade-in";
+                    expIcon.className = "w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0 mt-0.5";
+                    expIcon.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i>`;
+                    expTitle.className = "text-sm sm:text-base font-bold text-emerald-300 mb-1";
+                    expTitle.textContent = `Chính xác! Đáp án đúng là ${correctDisplayLabel}.`;
+                } else {
+                    expBox.className = "mt-6 rounded-2xl border border-rose-500/40 bg-rose-950/35 p-4 sm:p-5 animate-fade-in";
+                    expIcon.className = "w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 mt-0.5";
+                    expIcon.innerHTML = `<i data-lucide="lightbulb" class="w-4 h-4"></i>`;
+                    expTitle.className = "text-sm sm:text-base font-bold text-rose-300 mb-1";
+                    expTitle.textContent = `Chưa chính xác! Bạn chọn ${savedAnswer.selectedLabel}, đáp án đúng là ${correctDisplayLabel}.`;
+                }
+                expText.textContent = q.explanation;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            document.getElementById('btn-prev').disabled = (currentIndex === 0);
+            const btnNextLabel = document.getElementById('btn-next-label');
+            if (currentIndex === activeQuestions.length - 1) {
+                btnNextLabel.textContent = "Xem tổng kết";
+            } else {
+                btnNextLabel.textContent = "Câu tiếp theo";
+            }
+        }
+
+        function selectAnswer(origIdx, displayLabel) {
+            const q = activeQuestions[currentIndex];
+            if (userAnswers[q.id]) return;
+
+            const isCorrect = (origIdx === q.correctIndex);
+            userAnswers[q.id] = {
+                selectedOrigIdx: origIdx,
+                selectedLabel: displayLabel,
+                isCorrect: isCorrect
+            };
+
+            renderAll();
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+            document.getElementById('nav-count-label').textContent = `${activeQuestions.length} câu`;
+
+            activeQuestions.forEach((q, idx) => {
+                const ans = userAnswers[q.id];
+                const isCurrent = (idx === currentIndex);
+
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.textContent = q.id;
+                item.title = `Chuyển tới Câu ${q.id}`;
+
+                let cls = "h-10 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center ";
+
+                if (ans) {
+                    if (ans.isCorrect) {
+                        cls += "bg-emerald-500 text-slate-950 hover:bg-emerald-400 ";
+                    } else {
+                        cls += "bg-rose-500 text-white hover:bg-rose-400 ";
+                    }
+                } else {
+                    cls += "bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500 hover:bg-emerald-950/40 ";
+                }
+
+                if (isCurrent) {
+                    cls += "ring-2 ring-offset-2 ring-offset-[#121318] ring-emerald-400 scale-105 z-10";
+                }
+
+                item.className = cls;
+                item.onclick = () => {
+                    currentIndex = idx;
+                    renderAll();
+                    if (window.innerWidth < 1024) {
+                        document.getElementById('question-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                };
+
+                grid.appendChild(item);
+            });
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderAll();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderAll();
+            } else {
+                openSummaryModal();
+            }
+        }
+
+        function toggleShuffleQuestions() {
+            isShuffleQuestions = !isShuffleQuestions;
+            const btn = document.getElementById('btn-shuffle-q');
+
+            if (isShuffleQuestions) {
+                btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-500');
+                btn.classList.remove('border-slate-700', 'bg-slate-900/70', 'text-slate-300');
+                shuffleArray(activeQuestions);
+                showToast("Đã trộn ngẫu nhiên thứ tự câu hỏi");
+            } else {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-500');
+                btn.classList.add('border-slate-700', 'bg-slate-900/70', 'text-slate-300');
+                activeQuestions.sort((a, b) => a.id - b.id);
+                showToast("Đã sắp xếp câu hỏi từ 76 đến 100");
+            }
+            currentIndex = 0;
+            renderAll();
+        }
+
+        function toggleShuffleOptions() {
+            isShuffleOptions = !isShuffleOptions;
+            const btn = document.getElementById('btn-shuffle-opt');
+
+            if (isShuffleOptions) {
+                btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-500');
+                btn.classList.remove('border-slate-700', 'bg-slate-900/70', 'text-slate-300');
+                showToast("Đã trộn ngẫu nhiên vị trí đáp án A, B, C, D");
+            } else {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-500');
+                btn.classList.add('border-slate-700', 'bg-slate-900/70', 'text-slate-300');
+                showToast("Đã khôi phục thứ tự đáp án gốc");
+            }
+            buildOptionOrderMap();
+            renderAll();
+        }
+
+        function startRetryWrongMode() {
+            const wrongQuestions = RAW_QUESTIONS.filter(q => userAnswers[q.id] && !userAnswers[q.id].isCorrect);
+            if (wrongQuestions.length === 0) {
+                showToast("Tuyệt vời! Bạn không có câu sai nào để làm lại.");
+                return;
+            }
+
+            wrongQuestions.forEach(q => {
+                delete userAnswers[q.id];
+            });
+
+            isRetryWrongMode = true;
+            activeQuestions = [...wrongQuestions];
+            if (isShuffleQuestions) {
+                shuffleArray(activeQuestions);
+            }
+            currentIndex = 0;
+            renderAll();
+            showToast(`Bắt đầu ôn lại ${wrongQuestions.length} câu đã làm sai!`);
+        }
+
+        function exitRetryWrongMode() {
+            isRetryWrongMode = false;
+            activeQuestions = [...RAW_QUESTIONS];
+            if (isShuffleQuestions) {
+                shuffleArray(activeQuestions);
+            }
+            currentIndex = 0;
+            renderAll();
+            showToast("Đã quay lại đủ 25 câu Phần 2");
+        }
+
+        function resetQuiz(notify = false) {
+            userAnswers = {};
+            isRetryWrongMode = false;
+            buildOptionOrderMap();
+            activeQuestions = [...RAW_QUESTIONS];
+            if (isShuffleQuestions) {
+                shuffleArray(activeQuestions);
+            }
+            currentIndex = 0;
+            renderAll();
+            if (notify) {
+                showToast("Đã đặt lại toàn bộ Phần 2!");
+            }
+        }
+
+        // Tải file HTML độc lập để mở ngoài Chrome
+        function downloadStandaloneHTML() {
+            try {
+                const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "phan2_cau76_100.html";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("Đang tải file phan2_cau76_100.html — Hãy mở file bằng Chrome!");
+            } catch (err) {
+                showToast("Không thể tải tự động, hãy nhấn Ctrl + S để lưu trang.");
+            }
+        }
+
+        function openSummaryModal() {
+            const total = RAW_QUESTIONS.length;
+            let correct = 0;
+            let wrong = 0;
+
+            Object.values(userAnswers).forEach(ans => {
+                if (ans.isCorrect) correct++;
+                else wrong++;
+            });
+
+            const unanswered = total - correct - wrong;
+            const score10 = ((correct / total) * 10).toFixed(2);
+
+            document.getElementById('modal-score').textContent = score10;
+            document.getElementById('modal-correct').textContent = correct;
+            document.getElementById('modal-wrong').textContent = wrong;
+            document.getElementById('modal-unanswered').textContent = unanswered;
+
+            const feedback = document.getElementById('modal-feedback');
+            if (correct === total) {
+                feedback.textContent = "Xuất sắc! Bạn đã trả lời đúng 100% toàn bộ 25 câu Phần 2!";
+            } else if (correct >= 20) {
+                feedback.textContent = "Rất tốt! Kiến thức Phần 2 của bạn rất vững vàng.";
+            } else if (correct >= 13) {
+                feedback.textContent = "Khá tốt! Hãy dùng nút 'Làm lại câu sai' để ghi nhớ nốt các câu còn nhầm nhé.";
+            } else {
+                feedback.textContent = "Cố lên nhé! Hãy đọc kỹ phần giải thích ngay bên dưới mỗi câu hỏi.";
+            }
+
+            document.getElementById('modal-btn-retry-wrong').disabled = (wrong === 0);
+
+            const modal = document.getElementById('summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAll() {
+            if (Object.keys(userAnswers).length === 0) {
+                resetQuiz(true);
+                return;
+            }
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('summary-modal').classList.contains('hidden') ||
+                !document.getElementById('confirm-modal').classList.contains('hidden')) {
+                if (e.key === 'Escape') {
+                    closeSummaryModal();
+                    closeConfirmModal();
+                }
+                return;
+            }
+
+            if (e.key === 'ArrowLeft') {
+                prevQuestion();
+            } else if (e.key === 'ArrowRight') {
+                nextQuestion();
+            } else {
+                const key = e.key.toUpperCase();
+                const map = { 'A': 0, '1': 0, 'B': 1, '2': 1, 'C': 2, '3': 2, 'D': 3, '4': 3 };
+                if (map.hasOwnProperty(key)) {
+                    const pos = map[key];
+                    const q = activeQuestions[currentIndex];
+                    if (q && !userAnswers[q.id]) {
+                        const optIndices = optionOrderMap[q.id] || [0, 1, 2, 3];
+                        selectAnswer(optIndices[pos], OPTION_LABELS[pos]);
+                    }
+                }
+            }
+        });
+
+        window.onload = function() {
+            initQuiz();
+        };
+    </script>
+
+</body></html>
